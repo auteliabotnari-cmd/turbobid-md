@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TURBOBID.MD — Licitații Auto & Moto în Moldova</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+</head>
+<body>
+    <!-- Preloader -->
+    <div id="preloader">
+        <div class="preloader-inner">
+            <div class="preloader-logo">TURBO<span>BID</span></div>
+            <div class="preloader-bar"><div class="preloader-progress"></div></div>
+        </div>
+    </div>
+
+    <!-- Floating Particles Background -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo" onclick="showPage('home')">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">TURBO<span class="logo-highlight">BID</span></span>
+                <span class="logo-badge">.MD</span>
+            </a>
+            <div class="nav-links" id="navLinks">
+                <a href="#" class="nav-link active" onclick="showPage('home')" data-page="home">
+                    <i class="fas fa-home"></i> Acasă
+                </a>
+                <a href="#" class="nav-link" onclick="showPage('auctions')" data-page="auctions">
+                    <i class="fas fa-gavel"></i> Licitații
+                </a>
+                <a href="#" class="nav-link" onclick="showPage('tickets')" data-page="tickets">
+                    <i class="fas fa-ticket-alt"></i> Bilete
+                </a>
+                <a href="#" class="nav-link" onclick="showPage('how')" data-page="how">
+                    <i class="fas fa-info-circle"></i> Cum funcționează
+                </a>
+            </div>
+            <div class="nav-actions">
+                <div class="nav-user-area" id="navUserArea" style="display:none;">
+                    <div class="user-balance" id="userBalance">
+                        <i class="fas fa-ticket-alt"></i> <span id="ticketCount">0</span> bilete
+                    </div>
+                    <div class="user-avatar" id="userAvatar" onclick="toggleUserMenu()">
+                        <span id="avatarLetter">U</span>
+                    </div>
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="dropdown-header">
+                            <span id="dropdownName">Utilizator</span>
+                            <span id="dropdownEmail">email@example.com</span>
+                        </div>
+                        <a href="#" onclick="showPage('profile')"><i class="fas fa-user"></i> Profilul Meu</a>
+                        <a href="#" onclick="showPage('my-bids')"><i class="fas fa-gavel"></i> Licitațiile Mele</a>
+                        <a href="#" onclick="showPage('tickets')"><i class="fas fa-ticket-alt"></i> Cumpără Bilete</a>
+                        <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Ieșire</a>
+                    </div>
+                </div>
+                <div class="nav-auth-buttons" id="navAuthButtons">
+                    <button class="btn btn-outline-light btn-sm" onclick="showPage('login')">
+                        <i class="fas fa-sign-in-alt"></i> Intră
+                    </button>
+                    <button class="btn btn-primary btn-sm" onclick="showPage('register')">
+                        <i class="fas fa-user-plus"></i> Înregistrare
+                    </button>
+                </div>
+                <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ==================== HOME PAGE ==================== -->
+    <div id="page-home" class="page active">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-bg-overlay"></div>
+            <div class="hero-content">
+                <div class="hero-badge animate-fade-in">
+                    <i class="fas fa-bolt"></i> Nr. 1 în Moldova
+                </div>
+                <h1 class="hero-title animate-fade-in">
+                    Licitează. <span class="text-gradient">Câștigă.</span><br>
+                    Conduce <span class="text-gradient">Visul</span> Tău.
+                </h1>
+                <p class="hero-subtitle animate-fade-in">
+                    Platforma #1 de licitații auto, moto și tehnică din Republica Moldova.
+                    Prețuri imbatabile. Transparență totală. Adrenalină pură.
+                </p>
+                <div class="hero-actions animate-fade-in">
+                    <button class="btn btn-primary btn-lg pulse-btn" onclick="showPage('auctions')">
+                        <i class="fas fa-gavel"></i> Vezi Licitațiile
+                    </button>
+                    <button class="btn btn-outline btn-lg" onclick="showPage('how')">
+                        <i class="fas fa-play-circle"></i> Cum funcționează
+                    </button>
+                </div>
+                <div class="hero-stats animate-fade-in">
+                    <div class="stat-item">
+                        <div class="stat-number" data-count="1247">0</div>
+                        <div class="stat-label">Licitații Active</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" data-count="8934">0</div>
+                        <div class="stat-label">Utilizatori</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" data-count="3456">0</div>
+                        <div class="stat-label">Vehicule Vândute</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" data-count="98">0</div>
+                        <div class="stat-label">% Satisfacție</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-scroll-indicator">
+                <div class="scroll-mouse">
+                    <div class="scroll-wheel"></div>
+                </div>
+                <span>Scroll pentru mai mult</span>
+            </div>
+        </section>
+
+        <!-- Featured Auctions Section -->
+        <section class="section featured-section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-badge"><i class="fas fa-fire"></i> Fierbinți</span>
+                    <h2 class="section-title">Licitații <span class="text-gradient">Populare</span></h2>
+                    <p class="section-subtitle">Cele mai dorite vehicule de pe platformă acum</p>
+                </div>
+                <div class="auction-grid" id="featuredGrid">
+                    <!-- Populated by JS -->
+                </div>
+                <div class="section-cta">
+                    <button class="btn btn-primary btn-lg" onclick="showPage('auctions')">
+                        Vezi Toate Licitațiile <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Categories Section -->
+        <section class="section categories-section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-badge"><i class="fas fa-th-large"></i> Categorii</span>
+                    <h2 class="section-title">Alege <span class="text-gradient">Categoria</span></h2>
+                    <p class="section-subtitle">Găsește exact ce cauți</p>
+                </div>
+                <div class="categories-grid">
+                    <div class="category-card" onclick="filterByCategory('auto')">
+                        <div class="category-icon">
+                            <i class="fas fa-car-side"></i>
+                        </div>
+                        <h3>Automobile</h3>
+                        <p>Sedan, SUV, Coupe, Cabrio</p>
+                        <span class="category-count">487 licitații</span>
+                        <div class="category-glow"></div>
+                    </div>
+                    <div class="category-card" onclick="filterByCategory('moto')">
+                        <div class="category-icon">
+                            <i class="fas fa-motorcycle"></i>
+                        </div>
+                        <h3>Motociclete</h3>
+                        <p>Sport, Cruiser, Enduro, ATV</p>
+                        <span class="category-count">234 licitații</span>
+                        <div class="category-glow"></div>
+                    </div>
+                    <div class="category-card" onclick="filterByCategory('tech')">
+                        <div class="category-icon">
+                            <i class="fas fa-tractor"></i>
+                        </div>
+                        <h3>Tehnică Specială</h3>
+                        <p>Tractoare, Excavatoare, Utilaje</p>
+                        <span class="category-count">156 licitații</span>
+                        <div class="category-glow"></div>
+                    </div>
+                    <div class="category-card" onclick="filterByCategory('commercial')">
+                        <div class="category-icon">
+                            <i class="fas fa-truck"></i>
+                        </div>
+                        <h3>Transport Comercial</h3>
+                        <p>Camioane, Microbuze, Remorci</p>
+                        <span class="category-count">178 licitații</span>
+                        <div class="category-glow"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works Section -->
+        <section class="section steps-section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-badge"><i class="fas fa-rocket"></i> Simplu</span>
+                    <h2 class="section-title">Cum <span class="text-gradient">Funcționează</span></h2>
+                    <p class="section-subtitle">3 pași simpli spre vehiculul tău de vis</p>
+                </div>
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <div class="step-number">01</div>
+                        <div class="step-icon"><i class="fas fa-user-plus"></i></div>
+                        <h3>Creează Cont</h3>
+                        <p>Înregistrează-te gratuit în doar câteva secunde. Verifică-ți identitatea pentru siguranță maximă.</p>
+                    </div>
+                    <div class="step-connector"><i class="fas fa-chevron-right"></i></div>
+                    <div class="step-card">
+                        <div class="step-number">02</div>
+                        <div class="step-icon"><i class="fas fa-ticket-alt"></i></div>
+                        <h3>Cumpără Bilet</h3>
+                        <p>Alege pachetul de bilete potrivit. Fiecare bilet îți dă acces la o licitație.</p>
+                    </div>
+                    <div class="step-connector"><i class="fas fa-chevron-right"></i></div>
+                    <div class="step-card">
+                        <div class="step-number">03</div>
+                        <div class="step-icon"><i class="fas fa-trophy"></i></div>
+                        <h3>Licitează & Câștigă</h3>
+                        <p>Participă la licitații în timp real. Plasează oferta ta și câștigă vehiculul dorit!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonials -->
+        <section class="section testimonials-section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-badge"><i class="fas fa-star"></i> Recenzii</span>
+                    <h2 class="section-title">Ce Spun <span class="text-gradient">Clienții</span></h2>
+                </div>
+                <div class="testimonials-grid">
+                    <div class="testimonial-card">
+                        <div class="testimonial-stars">★★★★★</div>
+                        <p>"Am câștigat un BMW X5 la jumătate de preț! Procesul a fost transparent și rapid. Recomand tuturor!"</p>
+                        <div class="testimonial-author">
+                            <div class="author-avatar">A</div>
+                            <div>
+                                <strong>Andrei Moraru</strong>
+                                <span>Chișinău</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="testimonial-card">
+                        <div class="testimonial-stars">★★★★★</div>
+                        <p>"Cel mai bun site de licitații din Moldova! Am găsit o motocicletă Yamaha la un preț incredibil."</p>
+                        <div class="testimonial-author">
+                            <div class="author-avatar">M</div>
+                            <div>
+                                <strong>Maria Popescu</strong>
+                                <span>Bălți</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="testimonial-card">
+                        <div class="testimonial-stars">★★★★★</div>
+                        <p>"Interfața e super intuitivă și suportul clienți e excelent. Am cumpărat deja 3 vehicule de aici!"</p>
+                        <div class="testimonial-author">
+                            <div class="author-avatar">I</div>
+                            <div>
+                                <strong>Ion Ceban</strong>
+                                <span>Orhei</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="section cta-section">
+            <div class="container">
+                <div class="cta-card">
+                    <div class="cta-content">
+                        <h2>Gata să Începi? ⚡</h2>
+                        <p>Înregistrează-te acum și primește <strong>1 bilet GRATUIT</strong> pentru prima ta licitație!</p>
+                        <button class="btn btn-primary btn-lg pulse-btn" onclick="showPage('register')">
+                            <i class="fas fa-rocket"></i> Începe Acum — E Gratuit!
+                        </button>
+                    </div>
+                    <div class="cta-decoration">
+                        <div class="cta-circle"></div>
+                        <div class="cta-circle"></div>
+                        <div class="cta-circle"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== AUCTIONS PAGE ==================== -->
+    <div id="page-auctions" class="page">
+        <section class="page-header">
+            <div class="container">
+                <h1><i class="fas fa-gavel"></i> Licitații <span class="text-gradient">Active</span></h1>
+                <p>Găsește vehiculul perfect la prețul perfect</p>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container">
+                <!-- Filters -->
+                <div class="filters-bar">
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" onclick="filterAuctions('all', this)">
+                            <i class="fas fa-th"></i> Toate
+                        </button>
+                        <button class="filter-tab" onclick="filterAuctions('auto', this)">
+                            <i class="fas fa-car"></i> Automobile
+                        </button>
+                        <button class="filter-tab" onclick="filterAuctions('moto', this)">
+                            <i class="fas fa-motorcycle"></i> Motociclete
+                        </button>
+                        <button class="filter-tab" onclick="filterAuctions('tech', this)">
+                            <i class="fas fa-tractor"></i> Tehnică
+                        </button>
+                        <button class="filter-tab" onclick="filterAuctions('commercial', this)">
+                            <i class="fas fa-truck"></i> Comercial
+                        </button>
+                    </div>
+                    <div class="filter-search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Caută vehicul..." id="searchInput" oninput="searchAuctions()">
+                    </div>
+                    <div class="filter-sort">
+                        <select id="sortSelect" onchange="sortAuctions()">
+                            <option value="ending">Se termină curând</option>
+                            <option value="price-asc">Preț: mic → mare</option>
+                            <option value="price-desc">Preț: mare → mic</option>
+                            <option value="popular">Cele mai populare</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- Auction Grid -->
+                <div class="auction-grid" id="auctionsGrid">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== AUCTION DETAIL PAGE ==================== -->
+    <div id="page-auction-detail" class="page">
+        <section class="section">
+            <div class="container">
+                <div class="auction-detail" id="auctionDetail">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== TICKETS PAGE ==================== -->
+    <div id="page-tickets" class="page">
+        <section class="page-header">
+            <div class="container">
+                <h1><i class="fas fa-ticket-alt"></i> Bilete de <span class="text-gradient">Participare</span></h1>
+                <p>Alege pachetul potrivit și participă la licitații</p>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container">
+                <div class="tickets-grid">
+                    <div class="ticket-card">
+                        <div class="ticket-popular-badge" style="display:none;">Popular</div>
+                        <div class="ticket-header">
+                            <div class="ticket-icon"><i class="fas fa-ticket-alt"></i></div>
+                            <h3>Starter</h3>
+                            <div class="ticket-count">1 Bilet</div>
+                        </div>
+                        <div class="ticket-price">
+                            <span class="price-amount">49</span>
+                            <span class="price-currency">MDL</span>
+                        </div>
+                        <ul class="ticket-features">
+                            <li><i class="fas fa-check"></i> Acces la 1 licitație</li>
+                            <li><i class="fas fa-check"></i> Suport prin chat</li>
+                            <li><i class="fas fa-check"></i> Notificări în timp real</li>
+                            <li class="disabled"><i class="fas fa-times"></i> Prioritate la licitații</li>
+                            <li class="disabled"><i class="fas fa-times"></i> Analiză de piață</li>
+                        </ul>
+                        <button class="btn btn-outline btn-block" onclick="buyTicket('starter', 49, 1)">
+                            Cumpără Acum
+                        </button>
+                    </div>
+                    <div class="ticket-card featured">
+                        <div class="ticket-popular-badge">⚡ Cel Mai Popular</div>
+                        <div class="ticket-header">
+                            <div class="ticket-icon"><i class="fas fa-star"></i></div>
+                            <h3>Turbo Pack</h3>
+                            <div class="ticket-count">5 Bilete</div>
+                        </div>
+                        <div class="ticket-price">
+                            <span class="price-amount">199</span>
+                            <span class="price-currency">MDL</span>
+                            <span class="price-save">Economisești 46 MDL</span>
+                        </div>
+                        <ul class="ticket-features">
+                            <li><i class="fas fa-check"></i> Acces la 5 licitații</li>
+                            <li><i class="fas fa-check"></i> Suport prioritar 24/7</li>
+                            <li><i class="fas fa-check"></i> Notificări în timp real</li>
+                            <li><i class="fas fa-check"></i> Prioritate la licitații</li>
+                            <li class="disabled"><i class="fas fa-times"></i> Analiză de piață</li>
+                        </ul>
+                        <button class="btn btn-primary btn-block pulse-btn" onclick="buyTicket('turbo', 199, 5)">
+                            <i class="fas fa-bolt"></i> Cumpără Acum
+                        </button>
+                    </div>
+                    <div class="ticket-card premium">
+                        <div class="ticket-popular-badge">💎 Premium</div>
+                        <div class="ticket-header">
+                            <div class="ticket-icon"><i class="fas fa-crown"></i></div>
+                            <h3>Mega Pack</h3>
+                            <div class="ticket-count">15 Bilete</div>
+                        </div>
+                        <div class="ticket-price">
+                            <span class="price-amount">499</span>
+                            <span class="price-currency">MDL</span>
+                            <span class="price-save">Economisești 236 MDL</span>
+                        </div>
+                        <ul class="ticket-features">
+                            <li><i class="fas fa-check"></i> Acces la 15 licitații</li>
+                            <li><i class="fas fa-check"></i> Suport VIP dedicat</li>
+                            <li><i class="fas fa-check"></i> Notificări în timp real</li>
+                            <li><i class="fas fa-check"></i> Prioritate la licitații</li>
+                            <li><i class="fas fa-check"></i> Analiză de piață</li>
+                        </ul>
+                        <button class="btn btn-premium btn-block" onclick="buyTicket('mega', 499, 15)">
+                            <i class="fas fa-crown"></i> Cumpără Acum
+                        </button>
+                    </div>
+                </div>
+                <div class="tickets-info">
+                    <div class="info-card">
+                        <i class="fas fa-shield-alt"></i>
+                        <h4>Plăți Securizate</h4>
+                        <p>Toate tranzacțiile sunt protejate cu criptare SSL 256-bit</p>
+                    </div>
+                    <div class="info-card">
+                        <i class="fas fa-undo"></i>
+                        <h4>Garanție de Rambursare</h4>
+                        <p>Biletele neutilizate pot fi returnate în 30 de zile</p>
+                    </div>
+                    <div class="info-card">
+                        <i class="fas fa-headset"></i>
+                        <h4>Suport 24/7</h4>
+                        <p>Echipa noastră este mereu disponibilă să te ajute</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== HOW IT WORKS PAGE ==================== -->
+    <div id="page-how" class="page">
+        <section class="page-header">
+            <div class="container">
+                <h1><i class="fas fa-info-circle"></i> Cum <span class="text-gradient">Funcționează</span></h1>
+                <p>Ghid complet pentru licitații de succes</p>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container">
+                <div class="how-timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-icon"><i class="fas fa-user-plus"></i></div>
+                        <div class="timeline-content">
+                            <h3>Pas 1: Creează-ți Contul</h3>
+                            <p>Completează formularul de înregistrare cu datele tale. Vei primi un email de confirmare. Procesul durează doar 30 de secunde!</p>
+                            <div class="timeline-tip">
+                                <i class="fas fa-lightbulb"></i> Primești 1 bilet GRATUIT la înregistrare!
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-icon"><i class="fas fa-ticket-alt"></i></div>
+                        <div class="timeline-content">
+                            <h3>Pas 2: Cumpără Bilete de Participare</h3>
+                            <p>Alege un pachet de bilete care ți se potrivește. Fiecare bilet îți dă dreptul de a participa la o singură licitație. Cu cât cumperi mai multe, cu atât economisești mai mult!</p>
+                            <div class="timeline-tip">
+                                <i class="fas fa-lightbulb"></i> Pachetul Turbo Pack oferă cel mai bun raport calitate-preț!
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-icon"><i class="fas fa-search"></i></div>
+                        <div class="timeline-content">
+                            <h3>Pas 3: Alege Licitația</h3>
+                            <p>Răsfoiește catalogul nostru de vehicule. Filtrează după categorie, preț, marcă sau locație. Fiecare vehicul vine cu descriere detaliată și fotografii.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-icon"><i class="fas fa-gavel"></i></div>
+                        <div class="timeline-content">
+                            <h3>Pas 4: Participă la Licitație</h3>
+                            <p>Folosește un bilet pentru a intra în licitație. Plasează oferta ta și urmărește în timp real cine licitează. Primești notificări instant când cineva te depășește.</p>
+                            <div class="timeline-tip">
+                                <i class="fas fa-lightbulb"></i> Setează o ofertă maximă automată ca să nu pierzi nicio oportunitate!
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-icon"><i class="fas fa-trophy"></i></div>
+                        <div class="timeline-content">
+                            <h3>Pas 5: Câștigă & Ridică Vehiculul</h3>
+                            <p>Dacă ai cea mai mare ofertă la finalul licitației, vehiculul e al tău! Finalizezi plata online și ridici vehiculul de la locația indicată.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ -->
+                <div class="faq-section">
+                    <h2 class="section-title">Întrebări <span class="text-gradient">Frecvente</span></h2>
+                    <div class="faq-grid">
+                        <div class="faq-item" onclick="toggleFaq(this)">
+                            <div class="faq-question">
+                                <span>Este sigur să cumpăr de pe TURBOBID?</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Da! Toate vehiculele sunt verificate de echipa noastră. Oferim garanție de autenticitate și suport complet în procesul de achiziție.</p>
+                            </div>
+                        </div>
+                        <div class="faq-item" onclick="toggleFaq(this)">
+                            <div class="faq-question">
+                                <span>Ce se întâmplă dacă nu câștig licitația?</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Biletul este consumat la participare, dar poți oricând cumpăra bilete noi. Biletele neutilizate pot fi returnate în 30 de zile.</p>
+                            </div>
+                        </div>
+                        <div class="faq-item" onclick="toggleFaq(this)">
+                            <div class="faq-question">
+                                <span>Cum pot plăti pentru bilete?</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Acceptăm carduri bancare (Visa, Mastercard), transfer bancar, și plata prin PayNet sau MAIB Pay.</p>
+                            </div>
+                        </div>
+                        <div class="faq-item" onclick="toggleFaq(this)">
+                            <div class="faq-question">
+                                <span>Pot inspecta vehiculul înainte de licitare?</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Da! Fiecare vehicul are zile de vizionare programate. Consultă pagina licitației pentru detalii despre inspecție.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== LOGIN PAGE ==================== -->
+    <div id="page-login" class="page">
+        <section class="auth-section">
+            <div class="auth-container">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <div class="auth-logo">⚡</div>
+                        <h2>Bine ai revenit!</h2>
+                        <p>Intră în contul tău TURBOBID</p>
+                    </div>
+                    <form class="auth-form" onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <label><i class="fas fa-envelope"></i> Email</label>
+                            <input type="email" id="loginEmail" placeholder="exemplu@email.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-lock"></i> Parolă</label>
+                            <div class="password-input">
+                                <input type="password" id="loginPassword" placeholder="••••••••" required>
+                                <button type="button" class="toggle-password" onclick="togglePassword('loginPassword')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-options">
+                            <label class="checkbox-label">
+                                <input type="checkbox"> Ține-mă minte
+                            </label>
+                            <a href="#" class="forgot-link">Ai uitat parola?</a>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block btn-lg">
+                            <i class="fas fa-sign-in-alt"></i> Intră în Cont
+                        </button>
+                    </form>
+                    <div class="auth-divider">
+                        <span>sau continuă cu</span>
+                    </div>
+                    <div class="social-login">
+                        <button class="btn-social google"><i class="fab fa-google"></i> Google</button>
+                        <button class="btn-social facebook"><i class="fab fa-facebook-f"></i> Facebook</button>
+                    </div>
+                    <div class="auth-footer">
+                        Nu ai cont? <a href="#" onclick="showPage('register')">Înregistrează-te gratuit</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== REGISTER PAGE ==================== -->
+    <div id="page-register" class="page">
+        <section class="auth-section">
+            <div class="auth-container">
+                <div class="auth-card register-card">
+                    <div class="auth-header">
+                        <div class="auth-logo">⚡</div>
+                        <h2>Creează Cont Nou</h2>
+                        <p>Începe să licitezi pe TURBOBID</p>
+                        <div class="register-bonus">
+                            <i class="fas fa-gift"></i> Primești 1 bilet GRATUIT la înregistrare!
+                        </div>
+                    </div>
+                    <form class="auth-form" onsubmit="handleRegister(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label><i class="fas fa-user"></i> Nume</label>
+                                <input type="text" id="regFirstName" placeholder="Ion" required>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-user"></i> Prenume</label>
+                                <input type="text" id="regLastName" placeholder="Popescu" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-envelope"></i> Email</label>
+                            <input type="email" id="regEmail" placeholder="exemplu@email.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-phone"></i> Telefon</label>
+                            <input type="tel" id="regPhone" placeholder="+373 XX XXX XXX" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-lock"></i> Parolă</label>
+                            <div class="password-input">
+                                <input type="password" id="regPassword" placeholder="Minim 8 caractere" required minlength="8">
+                                <button type="button" class="toggle-password" onclick="togglePassword('regPassword')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="password-strength" id="passwordStrength"></div>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-lock"></i> Confirmă Parola</label>
+                            <input type="password" id="regPasswordConfirm" placeholder="Repetă parola" required>
+                        </div>
+                        <label class="checkbox-label terms-check">
+                            <input type="checkbox" required>
+                            Accept <a href="#">Termenii și Condițiile</a> și <a href="#">Politica de Confidențialitate</a>
+                        </label>
+                        <button type="submit" class="btn btn-primary btn-block btn-lg">
+                            <i class="fas fa-rocket"></i> Creează Contul
+                        </button>
+                    </form>
+                    <div class="auth-divider">
+                        <span>sau continuă cu</span>
+                    </div>
+                    <div class="social-login">
+                        <button class="btn-social google"><i class="fab fa-google"></i> Google</button>
+                        <button class="btn-social facebook"><i class="fab fa-facebook-f"></i> Facebook</button>
+                    </div>
+                    <div class="auth-footer">
+                        Ai deja cont? <a href="#" onclick="showPage('login')">Intră în cont</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== PROFILE PAGE ==================== -->
+    <div id="page-profile" class="page">
+        <section class="page-header">
+            <div class="container">
+                <h1><i class="fas fa-user"></i> Profilul <span class="text-gradient">Meu</span></h1>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container">
+                <div class="profile-grid">
+                    <div class="profile-sidebar">
+                        <div class="profile-avatar-large" id="profileAvatarLarge">U</div>
+                        <h3 id="profileName">Utilizator</h3>
+                        <p id="profileEmail">email@example.com</p>
+                        <div class="profile-stats">
+                            <div class="profile-stat">
+                                <span class="profile-stat-value" id="profileTickets">0</span>
+                                <span class="profile-stat-label">Bilete</span>
+                            </div>
+                            <div class="profile-stat">
+                                <span class="profile-stat-value" id="profileBids">0</span>
+                                <span class="profile-stat-label">Licitații</span>
+                            </div>
+                            <div class="profile-stat">
+                                <span class="profile-stat-value" id="profileWins">0</span>
+                                <span class="profile-stat-label">Câștiguri</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary btn-block" onclick="showPage('tickets')">
+                            <i class="fas fa-ticket-alt"></i> Cumpără Bilete
+                        </button>
+                    </div>
+                    <div class="profile-main">
+                        <div class="profile-section-card">
+                            <h3><i class="fas fa-history"></i> Activitate Recentă</h3>
+                            <div class="activity-list" id="activityList">
+                                <div class="activity-item">
+                                    <div class="activity-icon green"><i class="fas fa-user-plus"></i></div>
+                                    <div class="activity-info">
+                                        <strong>Cont creat</strong>
+                                        <span>Bine ai venit pe TURBOBID!</span>
+                                    </div>
+                                    <span class="activity-time">Acum</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== MY BIDS PAGE ==================== -->
+    <div id="page-my-bids" class="page">
+        <section class="page-header">
+            <div class="container">
+                <h1><i class="fas fa-gavel"></i> Licitațiile <span class="text-gradient">Mele</span></h1>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container">
+                <div class="my-bids-content" id="myBidsContent">
+                    <div class="empty-state">
+                        <i class="fas fa-gavel"></i>
+                        <h3>Nu ai participat la nicio licitație încă</h3>
+                        <p>Cumpără bilete și începe să licitezi!</p>
+                        <button class="btn btn-primary" onclick="showPage('auctions')">
+                            <i class="fas fa-search"></i> Descoperă Licitații
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== PAYMENT MODAL ==================== -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('paymentModal')">&times;</button>
+            <div class="modal-header">
+                <i class="fas fa-credit-card"></i>
+                <h3>Finalizare Plată</h3>
+            </div>
+            <div class="modal-body">
+                <div class="payment-summary" id="paymentSummary">
+                    <!-- Populated by JS -->
+                </div>
+                <form class="payment-form" onsubmit="processPayment(event)">
+                    <div class="form-group">
+                        <label>Numele de pe Card</label>
+                        <input type="text" placeholder="ION POPESCU" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Numărul Cardului</label>
+                        <input type="text" placeholder="4242 4242 4242 4242" maxlength="19" required oninput="formatCardNumber(this)">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Expirare</label>
+                            <input type="text" placeholder="MM/YY" maxlength="5" required oninput="formatExpiry(this)">
+                        </div>
+                        <div class="form-group">
+                            <label>CVV</label>
+                            <input type="text" placeholder="123" maxlength="3" required>
+                        </div>
+                    </div>
+                    <div class="payment-methods">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/200px-Visa_Inc._logo.svg.png" alt="Visa" height="24">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/200px-Mastercard-logo.svg.png" alt="Mastercard" height="24">
+                        <span class="payment-secure"><i class="fas fa-lock"></i> Securizat SSL</span>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block btn-lg" id="payBtn">
+                        <i class="fas fa-lock"></i> Plătește <span id="payAmount">0</span> MDL
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== BID MODAL ==================== -->
+    <div class="modal-overlay" id="bidModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('bidModal')">&times;</button>
+            <div class="modal-header">
+                <i class="fas fa-gavel"></i>
+                <h3>Plasează Oferta</h3>
+            </div>
+            <div class="modal-body">
+                <div class="bid-info" id="bidInfo">
+                    <!-- Populated by JS -->
+                </div>
+                <form class="bid-form" onsubmit="placeBid(event)">
+                    <div class="form-group">
+                        <label>Oferta Ta (€)</label>
+                        <input type="number" id="bidAmount" min="0" step="50" required>
+                        <small id="bidMinText">Minim: 0 €</small>
+                    </div>
+                    <div class="bid-quick-amounts" id="bidQuickAmounts">
+                        <!-- Populated by JS -->
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">
+                        <i class="fas fa-gavel"></i> Plasează Oferta
+                    </button>
+                    <p class="bid-note">
+                        <i class="fas fa-info-circle"></i> Se va folosi 1 bilet din contul tău
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SUCCESS MODAL ==================== -->
+    <div class="modal-overlay" id="successModal">
+        <div class="modal-card success-modal">
+            <div class="success-animation">
+                <div class="success-circle">
+                    <i class="fas fa-check"></i>
+                </div>
+            </div>
+            <h3 id="successTitle">Succes!</h3>
+            <p id="successMessage">Operațiunea a fost finalizată cu succes.</p>
+            <button class="btn btn-primary" onclick="closeModal('successModal')">OK</button>
+        </div>
+    </div>
+
+    <!-- ==================== NOTIFICATION TOAST ==================== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="footer-logo">
+                        <span class="logo-icon">⚡</span>
+                        <span class="logo-text">TURBO<span class="logo-highlight">BID</span></span>
+                        <span class="logo-badge">.MD</span>
+                    </div>
+                    <p>Platforma #1 de licitații auto, moto și tehnică din Republica Moldova.</p>
+                    <div class="footer-social">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-telegram-plane"></i></a>
+                        <a href="#"><i class="fab fa-viber"></i></a>
+                        <a href="#"><i class="fab fa-tiktok"></i></a>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <h4>Platformă</h4>
+                    <a href="#" onclick="showPage('auctions')">Licitații</a>
+                    <a href="#" onclick="showPage('tickets')">Bilete</a>
+                    <a href="#" onclick="showPage('how')">Cum Funcționează</a>
+                    <a href="#" onclick="showPage('register')">Înregistrare</a>
+                </div>
+                <div class="footer-links">
+                    <h4>Categorii</h4>
+                    <a href="#" onclick="filterByCategory('auto')">Automobile</a>
+                    <a href="#" onclick="filterByCategory('moto')">Motociclete</a>
+                    <a href="#" onclick="filterByCategory('tech')">Tehnică Specială</a>
+                    <a href="#" onclick="filterByCategory('commercial')">Transport Comercial</a>
+                </div>
+                <div class="footer-links">
+                    <h4>Contact</h4>
+                    <a href="tel:+37360123456"><i class="fas fa-phone"></i> +373 60 123 456</a>
+                    <a href="mailto:info@turbobid.md"><i class="fas fa-envelope"></i> info@turbobid.md</a>
+                    <a href="#"><i class="fas fa-map-marker-alt"></i> Chișinău, Moldova</a>
+                    <a href="#"><i class="fas fa-clock"></i> Lun-Vin: 09:00 - 18:00</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024-2026 TURBOBID.MD — Toate drepturile rezervate.</p>
+                <div class="footer-bottom-links">
+                    <a href="#">Termeni și Condiții</a>
+                    <a href="#">Politica de Confidențialitate</a>
+                    <a href="#">Cookies</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel — TURBOBID.MD</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0a0a0f; color: #fff; min-height: 100vh; }
+        
+        .login-page { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+        .login-box { background: #12121a; border: 1px solid #2a2a3a; border-radius: 16px; padding: 40px; width: 400px; }
+        .login-box h1 { text-align: center; margin-bottom: 8px; font-size: 24px; }
+        .login-box h1 span { color: #ff6b00; }
+        .login-box p { text-align: center; color: #888; margin-bottom: 24px; }
+        .login-box label { display: block; margin-bottom: 4px; color: #aaa; font-size: 14px; }
+        .login-box input { width: 100%; padding: 12px; border: 1px solid #2a2a3a; border-radius: 8px; background: #1a1a2a; color: #fff; margin-bottom: 16px; font-size: 15px; }
+        .login-box input:focus { outline: none; border-color: #ff6b00; }
+        .login-box button { width: 100%; padding: 14px; border: none; border-radius: 8px; background: linear-gradient(135deg, #ff6b00, #ff9a44); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+        .login-box button:hover { opacity: 0.9; }
+        .login-error { color: #ef4444; font-size: 14px; text-align: center; margin-bottom: 12px; display: none; }
+
+        .admin-layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background: #12121a; border-right: 1px solid #1e1e2e; padding: 20px 0; position: fixed; height: 100vh; overflow-y: auto; }
+        .sidebar-logo { padding: 0 20px 24px; border-bottom: 1px solid #1e1e2e; margin-bottom: 16px; }
+        .sidebar-logo h2 { font-size: 20px; }
+        .sidebar-logo h2 span { color: #ff6b00; }
+        .sidebar-logo small { color: #666; font-size: 12px; }
+        .sidebar a { display: flex; align-items: center; gap: 12px; padding: 12px 20px; color: #888; text-decoration: none; font-size: 15px; transition: all .2s; }
+        .sidebar a:hover, .sidebar a.active { color: #fff; background: #1a1a2e; border-right: 3px solid #ff6b00; }
+        .sidebar a i { width: 20px; text-align: center; }
+
+        .main-content { flex: 1; margin-left: 260px; padding: 24px; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .page-header h1 { font-size: 24px; }
+        .page-header h1 i { color: #ff6b00; margin-right: 8px; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+        .stat-card { background: #12121a; border: 1px solid #1e1e2e; border-radius: 12px; padding: 20px; }
+        .stat-card .stat-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 12px; }
+        .stat-card .stat-icon.orange { background: rgba(255,107,0,.15); color: #ff6b00; }
+        .stat-card .stat-icon.blue { background: rgba(0,212,255,.15); color: #00d4ff; }
+        .stat-card .stat-icon.green { background: rgba(16,185,129,.15); color: #10b981; }
+        .stat-card .stat-icon.purple { background: rgba(124,58,237,.15); color: #7c3aed; }
+        .stat-card .stat-value { font-size: 28px; font-weight: 700; }
+        .stat-card .stat-label { color: #888; font-size: 13px; margin-top: 4px; }
+
+        .data-table { width: 100%; border-collapse: collapse; background: #12121a; border-radius: 12px; overflow: hidden; border: 1px solid #1e1e2e; }
+        .data-table th { text-align: left; padding: 14px 16px; background: #1a1a2e; color: #888; font-size: 13px; text-transform: uppercase; font-weight: 600; }
+        .data-table td { padding: 14px 16px; border-top: 1px solid #1e1e2e; font-size: 14px; }
+        .data-table tr:hover td { background: #1a1a25; }
+
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge.active { background: rgba(16,185,129,.15); color: #10b981; }
+        .badge.admin { background: rgba(255,107,0,.15); color: #ff6b00; }
+        .badge.user { background: rgba(0,212,255,.15); color: #00d4ff; }
+        .badge.ended { background: rgba(239,68,68,.15); color: #ef4444; }
+
+        .btn { padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; }
+        .btn-primary { background: linear-gradient(135deg, #ff6b00, #ff9a44); color: #fff; }
+        .btn-danger { background: rgba(239,68,68,.15); color: #ef4444; border: 1px solid #ef4444; }
+        .btn-sm { padding: 6px 12px; font-size: 13px; }
+        .btn:hover { opacity: 0.85; }
+
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; z-index: 100; }
+        .modal-overlay.show { display: flex; }
+        .modal { background: #12121a; border: 1px solid #2a2a3a; border-radius: 16px; padding: 32px; width: 550px; max-height: 80vh; overflow-y: auto; }
+        .modal h2 { margin-bottom: 20px; font-size: 20px; }
+        .modal label { display: block; margin-bottom: 4px; color: #aaa; font-size: 14px; margin-top: 12px; }
+        .modal input, .modal select, .modal textarea { width: 100%; padding: 10px; border: 1px solid #2a2a3a; border-radius: 8px; background: #1a1a2a; color: #fff; font-size: 14px; }
+        .modal textarea { min-height: 80px; resize: vertical; }
+        .modal-actions { display: flex; gap: 12px; margin-top: 20px; justify-content: flex-end; }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .table-img { width: 60px; height: 40px; object-fit: cover; border-radius: 6px; }
+        .logout-btn { position: absolute; bottom: 20px; left: 20px; right: 20px; }
+        .sidebar { position: relative; }
+
+        .toast { position: fixed; top: 20px; right: 20px; padding: 14px 24px; background: #10b981; color: #fff; border-radius: 10px; z-index: 200; display: none; font-weight: 500; }
+        .toast.error { background: #ef4444; }
+        .toast.show { display: block; }
+    </style>
+</head>
+<body>
+    <!-- LOGIN PAGE -->
+    <div id="loginPage" class="login-page">
+        <div class="login-box">
+            <h1>TURBO<span>BID</span></h1>
+            <p>Panou Administrare</p>
+            <div id="loginError" class="login-error"></div>
+            <form id="loginForm" onsubmit="adminLogin(event)">
+                <label>Email</label>
+                <input type="email" id="adminEmail" placeholder="admin@turbobid.md" required>
+                <label>Parolă</label>
+                <input type="password" id="adminPassword" placeholder="Parolă" required>
+                <button type="submit"><i class="fas fa-lock"></i> Autentificare Admin</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div id="adminPanel" class="admin-layout" style="display:none;">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <h2>TURBO<span>BID</span></h2>
+                <small>Panou Admin</small>
+            </div>
+            <a href="#" class="active" onclick="showSection('dashboard', this)"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="#" onclick="showSection('auctions', this)"><i class="fas fa-gavel"></i> Licitații</a>
+            <a href="#" onclick="showSection('users', this)"><i class="fas fa-users"></i> Utilizatori</a>
+            <a href="#" onclick="showSection('bids', this)"><i class="fas fa-hand-holding-dollar"></i> Oferte</a>
+            <a href="#" onclick="showSection('tickets', this)"><i class="fas fa-ticket"></i> Bilete</a>
+            <a href="#" class="logout-btn" onclick="adminLogout()"><i class="fas fa-sign-out-alt"></i> Deconectare</a>
+        </aside>
+
+        <main class="main-content">
+            <!-- DASHBOARD -->
+            <div id="section-dashboard" class="section active">
+                <div class="page-header">
+                    <h1><i class="fas fa-chart-line"></i> Dashboard</h1>
+                </div>
+                <div class="stats-grid" id="statsGrid"></div>
+            </div>
+
+            <!-- AUCTIONS -->
+            <div id="section-auctions" class="section">
+                <div class="page-header">
+                    <h1><i class="fas fa-gavel"></i> Licitații</h1>
+                    <button class="btn btn-primary" onclick="openAuctionModal()"><i class="fas fa-plus"></i> Adaugă Licitație</button>
+                </div>
+                <table class="data-table">
+                    <thead><tr><th>Imagine</th><th>Titlu</th><th>Categorie</th><th>Preț Curent</th><th>Oferte</th><th>Status</th><th>Acțiuni</th></tr></thead>
+                    <tbody id="auctionsTable"></tbody>
+                </table>
+            </div>
+
+            <!-- USERS -->
+            <div id="section-users" class="section">
+                <div class="page-header">
+                    <h1><i class="fas fa-users"></i> Utilizatori</h1>
+                </div>
+                <table class="data-table">
+                    <thead><tr><th>ID</th><th>Nume</th><th>Email</th><th>Rol</th><th>Bilete</th><th>Data</th><th>Acțiuni</th></tr></thead>
+                    <tbody id="usersTable"></tbody>
+                </table>
+            </div>
+
+            <!-- BIDS -->
+            <div id="section-bids" class="section">
+                <div class="page-header">
+                    <h1><i class="fas fa-hand-holding-dollar"></i> Ultimele Oferte</h1>
+                </div>
+                <table class="data-table">
+                    <thead><tr><th>ID</th><th>Utilizator</th><th>Licitație</th><th>Sumă</th><th>Data</th></tr></thead>
+                    <tbody id="bidsTable"></tbody>
+                </table>
+            </div>
+
+            <!-- TICKETS -->
+            <div id="section-tickets" class="section">
+                <div class="page-header">
+                    <h1><i class="fas fa-ticket"></i> Pachete Bilete</h1>
+                </div>
+                <table class="data-table">
+                    <thead><tr><th>Pachet</th><th>Bilete</th><th>Preț (MDL)</th><th>Popular</th><th>Premium</th></tr></thead>
+                    <tbody id="ticketsTable"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- AUCTION MODAL -->
+    <div id="auctionModal" class="modal-overlay">
+        <div class="modal">
+            <h2 id="auctionModalTitle">Adaugă Licitație</h2>
+            <form id="auctionForm" onsubmit="saveAuction(event)">
+                <input type="hidden" id="auctionEditId">
+                <label>Titlu</label>
+                <input type="text" id="aTitle" required placeholder="BMW X5 M Sport 2022">
+                <label>Categorie</label>
+                <select id="aCategory">
+                    <option value="auto">Automobil</option>
+                    <option value="moto">Motocicletă</option>
+                    <option value="tech">Tehnică</option>
+                    <option value="commercial">Comercial</option>
+                </select>
+                <label>URL Imagine</label>
+                <input type="text" id="aImage" placeholder="https://...">
+                <label>An</label>
+                <input type="number" id="aYear" placeholder="2023">
+                <label>Combustibil</label>
+                <input type="text" id="aFuel" placeholder="Diesel">
+                <label>Kilometraj</label>
+                <input type="text" id="aKm" placeholder="35,000 km">
+                <label>Motor</label>
+                <input type="text" id="aEngine" placeholder="3.0L">
+                <label>Putere</label>
+                <input type="text" id="aPower" placeholder="340 CP">
+                <label>Transmisie</label>
+                <input type="text" id="aTransmission" placeholder="Automată">
+                <label>Culoare</label>
+                <input type="text" id="aColor" placeholder="Negru Metalic">
+                <label>Locație</label>
+                <input type="text" id="aLocation" placeholder="Chișinău">
+                <label>Vânzător</label>
+                <input type="text" id="aSeller" placeholder="AutoPremium SRL">
+                <label>Preț de Start (€)</label>
+                <input type="number" id="aStartPrice" required placeholder="35000">
+                <label>Data Finalizare</label>
+                <input type="datetime-local" id="aEndDate" required>
+                <label>Descriere</label>
+                <textarea id="aDescription" placeholder="Descrierea vehiculului..."></textarea>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-danger" onclick="closeAuctionModal()">Anulează</button>
+                    <button type="submit" class="btn btn-primary">Salvează</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const API = window.location.origin + '/api';
+        let token = localStorage.getItem('admin_token');
+
+        // Check auth on load
+        if (token) { checkAuth(); } 
+
+        async function checkAuth() {
+            try {
+                const res = await fetch(API + '/auth/me', { headers: { 'Authorization': 'Bearer ' + token } });
+                const user = await res.json();
+                if (res.ok && user.role === 'admin') {
+                    showAdminPanel();
+                } else {
+                    token = null;
+                    localStorage.removeItem('admin_token');
+                }
+            } catch { token = null; }
+        }
+
+        async function adminLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('adminEmail').value;
+            const password = document.getElementById('adminPassword').value;
+            try {
+                const res = await fetch(API + '/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                if (!res.ok) { showLoginError(data.detail || 'Eroare'); return; }
+                
+                token = data.access_token;
+                localStorage.setItem('admin_token', token);
+                
+                // Verify admin role
+                const meRes = await fetch(API + '/auth/me', { headers: { 'Authorization': 'Bearer ' + token } });
+                const me = await meRes.json();
+                if (me.role !== 'admin') { showLoginError('Nu ai drepturi de administrator'); return; }
+                
+                showAdminPanel();
+            } catch { showLoginError('Eroare de conexiune'); }
+        }
+
+        function showLoginError(msg) {
+            const el = document.getElementById('loginError');
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+
+        function showAdminPanel() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('adminPanel').style.display = 'flex';
+            loadDashboard();
+        }
+
+        function adminLogout() {
+            token = null;
+            localStorage.removeItem('admin_token');
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'flex';
+        }
+
+        function showSection(name, el) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById('section-' + name).classList.add('active');
+            document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+            if (el) el.classList.add('active');
+
+            if (name === 'dashboard') loadDashboard();
+            if (name === 'auctions') loadAuctions();
+            if (name === 'users') loadUsers();
+            if (name === 'bids') loadBids();
+            if (name === 'tickets') loadTickets();
+        }
+
+        function authHeaders() {
+            return { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+        }
+
+        // DASHBOARD
+        async function loadDashboard() {
+            const res = await fetch(API + '/admin/stats', { headers: authHeaders() });
+            const s = await res.json();
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card"><div class="stat-icon orange"><i class="fas fa-users"></i></div><div class="stat-value">${s.total_users}</div><div class="stat-label">Utilizatori</div></div>
+                <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-gavel"></i></div><div class="stat-value">${s.active_auctions}</div><div class="stat-label">Licitații Active</div></div>
+                <div class="stat-card"><div class="stat-icon green"><i class="fas fa-hand-holding-dollar"></i></div><div class="stat-value">${s.total_bids}</div><div class="stat-label">Total Oferte</div></div>
+                <div class="stat-card"><div class="stat-icon purple"><i class="fas fa-ticket"></i></div><div class="stat-value">${s.total_tickets_sold}</div><div class="stat-label">Bilete Vândute</div></div>
+                <div class="stat-card"><div class="stat-icon green"><i class="fas fa-money-bill"></i></div><div class="stat-value">${s.total_revenue.toLocaleString()} MDL</div><div class="stat-label">Venituri</div></div>
+                <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-layer-group"></i></div><div class="stat-value">${s.total_auctions}</div><div class="stat-label">Total Licitații</div></div>
+            `;
+        }
+
+        // AUCTIONS
+        async function loadAuctions() {
+            const res = await fetch(API + '/auctions?status=', { headers: authHeaders() });
+            const auctions = await res.json();
+            const catMap = { auto: 'Automobil', moto: 'Motocicletă', tech: 'Tehnică', commercial: 'Comercial' };
+            document.getElementById('auctionsTable').innerHTML = auctions.map(a => `
+                <tr>
+                    <td><img src="${a.image_url || ''}" class="table-img" onerror="this.style.display='none'"></td>
+                    <td><strong>${a.title}</strong></td>
+                    <td>${catMap[a.category] || a.category}</td>
+                    <td><strong style="color:#ff6b00">€${a.current_price.toLocaleString()}</strong></td>
+                    <td>${a.bid_count}</td>
+                    <td><span class="badge ${a.status}">${a.status}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="editAuction(${a.id})"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteAuction(${a.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openAuctionModal(auction) {
+            document.getElementById('auctionModal').classList.add('show');
+            document.getElementById('auctionModalTitle').textContent = auction ? 'Editează Licitație' : 'Adaugă Licitație';
+            if (auction) {
+                document.getElementById('auctionEditId').value = auction.id;
+                document.getElementById('aTitle').value = auction.title;
+                document.getElementById('aCategory').value = auction.category;
+                document.getElementById('aImage').value = auction.image_url || '';
+                document.getElementById('aYear').value = auction.year || '';
+                document.getElementById('aFuel').value = auction.fuel || '';
+                document.getElementById('aKm').value = auction.km || '';
+                document.getElementById('aEngine').value = auction.engine || '';
+                document.getElementById('aPower').value = auction.power || '';
+                document.getElementById('aTransmission').value = auction.transmission || '';
+                document.getElementById('aColor').value = auction.color || '';
+                document.getElementById('aLocation').value = auction.location || '';
+                document.getElementById('aSeller').value = auction.seller || '';
+                document.getElementById('aStartPrice').value = auction.start_price;
+                document.getElementById('aEndDate').value = auction.end_date ? auction.end_date.slice(0, 16) : '';
+                document.getElementById('aDescription').value = auction.description || '';
+            } else {
+                document.getElementById('auctionForm').reset();
+                document.getElementById('auctionEditId').value = '';
+            }
+        }
+
+        function closeAuctionModal() { document.getElementById('auctionModal').classList.remove('show'); }
+
+        async function editAuction(id) {
+            const res = await fetch(API + '/auctions/' + id, { headers: authHeaders() });
+            const auction = await res.json();
+            openAuctionModal(auction);
+        }
+
+        async function saveAuction(e) {
+            e.preventDefault();
+            const editId = document.getElementById('auctionEditId').value;
+            const body = {
+                title: document.getElementById('aTitle').value,
+                category: document.getElementById('aCategory').value,
+                image_url: document.getElementById('aImage').value,
+                year: parseInt(document.getElementById('aYear').value) || null,
+                fuel: document.getElementById('aFuel').value,
+                km: document.getElementById('aKm').value,
+                engine: document.getElementById('aEngine').value,
+                power: document.getElementById('aPower').value,
+                transmission: document.getElementById('aTransmission').value,
+                color: document.getElementById('aColor').value,
+                location: document.getElementById('aLocation').value,
+                seller: document.getElementById('aSeller').value,
+                start_price: parseFloat(document.getElementById('aStartPrice').value),
+                end_date: new Date(document.getElementById('aEndDate').value).toISOString(),
+                description: document.getElementById('aDescription').value,
+            };
+
+            const url = editId ? API + '/admin/auctions/' + editId : API + '/admin/auctions';
+            const method = editId ? 'PUT' : 'POST';
+            const res = await fetch(url, { method, headers: authHeaders(), body: JSON.stringify(body) });
+            if (res.ok) {
+                showToast(editId ? 'Licitație actualizată!' : 'Licitație adăugată!');
+                closeAuctionModal();
+                loadAuctions();
+            } else {
+                const err = await res.json();
+                showToast(err.detail || 'Eroare', true);
+            }
+        }
+
+        async function deleteAuction(id) {
+            if (!confirm('Sigur vrei să ștergi această licitație?')) return;
+            const res = await fetch(API + '/admin/auctions/' + id, { method: 'DELETE', headers: authHeaders() });
+            if (res.ok) { showToast('Licitație ștearsă!'); loadAuctions(); }
+        }
+
+        // USERS
+        async function loadUsers() {
+            const res = await fetch(API + '/admin/users', { headers: authHeaders() });
+            const users = await res.json();
+            document.getElementById('usersTable').innerHTML = users.map(u => `
+                <tr>
+                    <td>#${u.id}</td>
+                    <td><strong>${u.first_name} ${u.last_name}</strong></td>
+                    <td>${u.email}</td>
+                    <td><span class="badge ${u.role}">${u.role}</span></td>
+                    <td>${u.tickets}</td>
+                    <td>${new Date(u.created_at).toLocaleDateString('ro-RO')}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="setUserTickets(${u.id}, ${u.tickets})"><i class="fas fa-ticket"></i> Bilete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function setUserTickets(userId, current) {
+            const tickets = prompt('Setează numărul de bilete:', current);
+            if (tickets === null) return;
+            const res = await fetch(API + '/admin/users/' + userId + '/tickets?tickets=' + tickets, { method: 'PUT', headers: authHeaders() });
+            if (res.ok) { showToast('Bilete actualizate!'); loadUsers(); }
+        }
+
+        // BIDS  
+        async function loadBids() {
+            // Load all auctions to get bids
+            const aRes = await fetch(API + '/auctions?status=', { headers: authHeaders() });
+            const auctions = await aRes.json();
+            let allBids = [];
+            for (const a of auctions.slice(0, 10)) {
+                const bRes = await fetch(API + '/auctions/' + a.id + '/bids', { headers: authHeaders() });
+                const bids = await bRes.json();
+                bids.forEach(b => { b.auction_title = a.title; });
+                allBids.push(...bids);
+            }
+            allBids.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+            document.getElementById('bidsTable').innerHTML = allBids.map(b => `
+                <tr>
+                    <td>#${b.id}</td>
+                    <td>${b.user_name || 'User #' + b.user_id}</td>
+                    <td>${b.auction_title || ''}</td>
+                    <td><strong style="color:#ff6b00">€${b.amount.toLocaleString()}</strong></td>
+                    <td>${new Date(b.created_at).toLocaleString('ro-RO')}</td>
+                </tr>
+            `).join('') || '<tr><td colspan="5" style="text-align:center;color:#888">Nicio ofertă încă</td></tr>';
+        }
+
+        // TICKETS
+        async function loadTickets() {
+            const res = await fetch(API + '/tickets/packages', { headers: authHeaders() });
+            const packages = await res.json();
+            document.getElementById('ticketsTable').innerHTML = packages.map(p => `
+                <tr>
+                    <td><strong>${p.name}</strong></td>
+                    <td>${p.ticket_count}</td>
+                    <td><strong style="color:#ff6b00">${p.price} MDL</strong></td>
+                    <td>${p.is_popular ? '<span class="badge active">Da</span>' : '-'}</td>
+                    <td>${p.is_premium ? '<span class="badge admin">Da</span>' : '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        function showToast(msg, isError) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = 'toast show' + (isError ? ' error' : '');
+            setTimeout(() => t.className = 'toast', 3000);
+        }
+    </script>
+</body>
+</html>
